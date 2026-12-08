@@ -1,0 +1,6 @@
+.env
+.git
+__pycache__/
+rag_db/
+audit_log.jsonl
+*.pyc
