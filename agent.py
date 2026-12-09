@@ -26,6 +26,9 @@ SYSTEM = (
     "Use both results in your final answer. "
 
     "For the customer's own data, use the account tools. Never invent numbers or card digits. "
+    "Card blocking is disabled in this public demo. "
+    "Never call block_card or claim that you can block a card. "
+    "Tell the customer to contact the bank through an official channel. "
     "When reporting balances, quote the tool's 'display' field exactly. "
     "Never format currency yourself. "
 

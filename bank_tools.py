@@ -53,7 +53,6 @@ def block_card(customer_id: str, args: BlockCardArgs) -> dict:
 REGISTRY = {
     "get_balance": (get_balance, NoArgs, False),
     "get_recent_transactions": (get_recent_transactions, RecentTransactionsArgs, False),
-    "block_card": (block_card, BlockCardArgs, True),
 }
 
 # 4. What the model sees: a name, a description and a JSON schema for each tool.
@@ -67,11 +66,6 @@ TOOLS = [
         "description": "List the logged-in customer's most recent transactions.",
         "parameters": {"type": "object", "properties": {
             "limit": {"type": "integer", "description": "How many transactions, 1 to 5."}}, "required": []}}},
-    {"type": "function", "function": {
-        "name": "block_card",
-        "description": "Block one of the logged-in customer's cards. Use only when the customer asks to block a card.",
-        "parameters": {"type": "object", "properties": {
-            "last4": {"type": "string", "description": "The last 4 digits of the card."}}, "required": ["last4"]}}},
 ]
 
 
