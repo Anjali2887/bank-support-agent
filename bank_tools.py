@@ -31,7 +31,11 @@ class BlockCardArgs(StrictArgs):
 
 # 2. The tools. customer_id comes from the logged-in session, never from the model.
 def get_balance(customer_id: str, args: NoArgs) -> dict:
-    return {"balance_rs": CUSTOMERS[customer_id]["balance"]}
+    amount = CUSTOMERS[customer_id]["balance"]
+    return {
+        "balance_rs": amount,
+        "display": f"Rs {amount:,.2f}"
+    }
 
 
 def get_recent_transactions(customer_id: str, args: RecentTransactionsArgs) -> dict:
@@ -39,11 +43,10 @@ def get_recent_transactions(customer_id: str, args: RecentTransactionsArgs) -> d
 
 
 def block_card(customer_id: str, args: BlockCardArgs) -> dict:
-    cards = CUSTOMERS[customer_id]["cards"]
-    if args.last4 not in cards:
-        return {"error": f"No card ending {args.last4} on this account."}
-    cards[args.last4] = "blocked"
-    return {"status": "blocked", "card": args.last4}
+    return {
+        "error": "Card blocking is disabled in this public demo. "
+                 "Please contact the bank through an official channel."
+    }
 
 
 # 3. The allow-list: name -> (function, argument model, needs the customer's confirmation?)

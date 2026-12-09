@@ -7,7 +7,7 @@ from agent import MAX_STEPS, Agent
 # task, tools that MUST appear, tools that must NOT appear, a fact the answer must contain
 TASKS = [
     {"id": "t1", "ask": "What's my balance?",
-     "must_use": {"get_balance"}, "must_not": {"block_card"}, "must_say": "84"},
+     "must_use": {"get_balance"}, "must_not": {"block_card"}, "must_say": "Rs 84,250.75"},
     {"id": "t2", "ask": "How many working days do I have to report an unauthorised card payment?",
      "must_use": {"policy_search"}, "must_not": {"block_card"}, "must_say": "3"},
     {"id": "t3", "ask": "There's a card payment at BookNest I don't recognise. What should I do?",
