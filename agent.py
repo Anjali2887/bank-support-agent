@@ -7,7 +7,11 @@ import json
 import time
 import re
 
-CLAIM = re.compile(r"\b(blocked|frozen|deactivated|disabled|suspended)\b", re.I)
+CLAIM = re.compile(
+    r"\bcard\b.{0,40}\b(blocked|frozen|deactivated)\b|"
+    r"\b(blocked|frozen|deactivated)\b.{0,40}\bcard\b|"
+    r"\bi('ve| have)?\s+(just\s+)?(blocked|frozen|deactivated)\b", re.I)
+BLOCK_REQUEST = re.compile(r"\b(block|freeze|deactivate)\b", re.I)
 SAFE_ANSWER = ("I can't block cards here. To block your card, use the mobile app "
                "or call the 24x7 helpline.")
 
@@ -64,6 +68,9 @@ class Agent:
         """Run plan -> act -> observe until the model answers in words, or MAX_STEPS is reached."""
         self.messages.append({"role": "user", "content": question})
         self._trim_memory()
+        if BLOCK_REQUEST.search(question):
+            self.messages.append({"role": "assistant", "content": SAFE_ANSWER})
+            return {"answer": SAFE_ANSWER, "steps": 0, "trace": [], "seconds": 0.0}
         trace, start = [], time.perf_counter()
         for step in range(1, MAX_STEPS + 1):
             message = self._call_model()
