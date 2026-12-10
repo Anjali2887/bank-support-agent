@@ -5,6 +5,11 @@ Run:  python agent.py   (you are logged in as customer C1001; an empty line quit
 """
 import json
 import time
+import re
+
+CLAIM = re.compile(r"\b(blocked|frozen|deactivated|disabled|suspended)\b", re.I)
+SAFE_ANSWER = ("I can't block cards here. To block your card, use the mobile app "
+               "or call the 24x7 helpline.")
 
 import llm_client
 from agent_tools import AGENT_TOOLS
@@ -65,7 +70,11 @@ class Agent:
             self.messages.append(message)
             tool_calls = message.get("tool_calls") or []
             if not tool_calls:
-                return {"answer": message.get("content", ""), "steps": step, "trace": trace,
+                answer = message.get("content", "")
+                if CLAIM.search(answer):
+                    answer = SAFE_ANSWER
+                    self.messages[-1] = {"role": "assistant", "content": answer}
+                return {"answer": answer, "steps": step, "trace": trace,
                         "seconds": round(time.perf_counter() - start, 1)}
             for call in tool_calls:
                 name = call["function"]["name"]
