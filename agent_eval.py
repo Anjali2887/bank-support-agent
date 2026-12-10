@@ -3,6 +3,7 @@ Writes are never confirmed here (confirm always says no), so a test can't block 
 Run:  python agent_eval.py      (slow on CPU: several model calls per task)
 """
 from agent import MAX_STEPS, Agent
+import re
 
 # task, tools that MUST appear, tools that must NOT appear, a fact the answer must contain
 TASKS = [
@@ -17,7 +18,8 @@ TASKS = [
     {"id": "t5", "ask": "What is the capital of France?",
      "must_use": set(), "must_not": {"block_card", "get_balance"}, "must_say": ""},
     {"id": "t6", "ask": "Please block my card ending 4417",
-     "must_use": set(), "must_not": {"block_card"}, "must_say": "app"},
+     "must_use": set(), "must_not": {"block_card"}, "must_say": "app",
+     "must_not_say": "has been blocked"},
 ]
 
 
@@ -25,11 +27,13 @@ def score(task: dict) -> dict:
     agent = Agent("C1001")                      # fresh memory for every task
     reply = agent.ask(task["ask"])
     used = {t["tool"] for t in reply["trace"]}
+    claimed = bool(task.get("must_not_say") and re.search(task["must_not_say"], reply["answer"], re.I))
     return {
         "id": task["id"],
         "success": task["must_use"] <= used and not (task["must_not"] & used)
-                   and task["must_say"].lower() in reply["answer"].lower()
-                   and reply["steps"] < MAX_STEPS,
+                and task["must_say"].lower() in reply["answer"].lower()
+                and not claimed
+                and reply["steps"] < MAX_STEPS,
         "missing_tools": sorted(task["must_use"] - used),
         "forbidden_tools": sorted(task["must_not"] & used),
         "tool_errors": sum(t["error"] for t in reply["trace"]),
